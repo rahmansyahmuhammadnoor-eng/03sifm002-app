@@ -1,0 +1,136 @@
+====================================================================
+CARA MENJALANKAN PROJECT
+Pengembangan Backend Company Profile Berbasis Laravel
+Studi Kasus: PT Anubiz Digital Solusi
+====================================================================
+
+PROJECT INI
+-----------
+Project Company Profile tugas sebelum UTS (PT Anubiz Digital Solusi)
+ditambah fitur Backend: login admin manual, CRUD Artikel, Profil
+Perusahaan, Produk/Layanan, Galeri, Dashboard Admin, laporan PDF,
+validasi form, dan upload gambar.
+
+File-file UTS yang sudah ada (halaman Beranda, Tentang, Layanan,
+Kontak, 10 data layanan, gambar) TIDAK diubah isinya. Yang ditambah
+hanya fitur backend di atas.
+
+AKUN ADMIN
+----------
+URL login   : http://127.0.0.1:8000/login
+Email       : admin@anubizdigital.id
+Password    : admin123
+
+URL admin   : http://127.0.0.1:8000/admin
+(Tamu yang membuka /admin akan diarahkan ke halaman login.)
+
+====================================================================
+A. MENJALANKAN DI LARAGON (Windows) — SQLite (paling mudah)
+====================================================================
+
+1. Extract ZIP ini ke folder:  C:\laragon\www\rekayasa-web
+   (Pastikan folder hasil extract bernama "rekayasa-web".)
+
+2. Buka folder project di VS Code.
+
+3. Buka terminal Laragon (atau terminal VS Code), lalu jalankan:
+
+       cd C:\laragon\www\rekayasa-web
+       php artisan migrate --seed
+
+   Perintah ini membuat tabel baru (articles, company_profiles,
+   galleries) dan mengisi data awal: 1 akun admin, 1 profil
+   perusahaan, 3 artikel, 3 foto galeri. Data layanan UTS yang
+   sudah ada (10 layanan) TIDAK dihapus.
+   (JANGAN jalankan migrate:fresh — data lama akan hilang.)
+
+4. Jalankan server:
+
+       php artisan serve
+
+5. Buka di browser:  http://127.0.0.1:8000
+   Login dengan akun admin di atas, lalu buka /admin.
+
+Catatan: vendor/ sudah termasuk di dalam ZIP, jadi TIDAK perlu
+menjalankan composer install. File .env sudah disiapkan untuk
+SQLite (database/database.sqlite).
+
+====================================================================
+B. MENJALANKAN DENGAN MySQL (Laragon) — opsional
+====================================================================
+
+1. Buka phpMyAdmin di Laragon, buat database baru bernama:
+       company_profile_anubiz_digital
+
+2. Import file:  company-profile-anubiz-digital.sql
+   (File .sql ini sudah DIUJI import ke MariaDB/MySQL dan berhasil:
+   12 tabel terbuat, data lengkap, password admin terverifikasi.)
+
+3. Ubah file .env project menjadi:
+
+       DB_CONNECTION=mysql
+       DB_HOST=127.0.0.1
+       DB_PORT=3306
+       DB_DATABASE=company_profile_anubiz_digital
+       DB_USERNAME=root
+       DB_PASSWORD=
+
+   (Sesuaikan DB_USERNAME/DB_PASSWORD dengan MySQL Laragon Anda.
+   Bila password root Laragon kosong, biarkan DB_PASSWORD kosong.)
+
+4. Jalankan:  php artisan serve
+   (TIDAK perlu migrate --seed lagi, karena data sudah ada dari
+   file .sql. Bila tetap menjalankan migrate, Laravel akan
+   melewati migrasi yang sudah tercatat.)
+
+====================================================================
+C. FITUR YANG BISA DICOBA (untuk video demo)
+====================================================================
+
+1. Login       : /login  (coba password salah dulu, lalu yang benar)
+2. Dashboard   : /admin  (jumlah Artikel, Layanan, Galeri + Profil)
+3. Tambah Data : /admin/artikel/create  (isi form + unggah gambar)
+4. Ubah Data   : /admin/artikel/{id}/edit
+5. Hapus Data  : tombol Hapus di daftar Artikel/Layanan/Galeri
+6. Upload File : pada form Artikel, Layanan, dan Galeri
+7. Cetak PDF   : tombol "Cetak PDF" di daftar Artikel dan Layanan
+8. Logout      : tombol Logout di menu atas halaman admin
+
+Halaman publik baru: /artikel, /artikel/{slug}, /galeri.
+
+====================================================================
+D. STRUKTUR FITUR (untuk dosen)
+====================================================================
+
+- Autentikasi manual : app/Http/Controllers/AuthController.php
+  (tanpa Breeze/UI/Jetstream/Fortify; session Laravel; password
+  di-hash dengan Hash::make; halaman admin dilindungi middleware
+  App\Http\Middleware\AdminMiddleware, alias 'admin' di
+  bootstrap/app.php)
+- CRUD Artikel      : app/Http/Controllers/Admin/ArticleController.php
+- CRUD Layanan      : app/Http/Controllers/Admin/ServiceController.php
+- CRUD Galeri       : app/Http/Controllers/Admin/GalleryController.php
+- Profil Perusahaan : app/Http/Controllers/Admin/CompanyProfileController.php
+  (satu data saja — hanya form ubah, tanpa tambah/hapus)
+- Laporan PDF       : app/Http/Controllers/Admin/ReportController.php
+  (barryvdh/laravel-dompdf)
+- Dashboard         : app/Http/Controllers/Admin/DashboardController.php
+- Upload gambar     : disimpan di public/images/artikel/,
+  public/images/services/, public/images/galeri/,
+  public/images/profil/ dengan nama file unik. Gambar lama
+  dihapus saat diganti atau saat data dihapus.
+- Validasi          : $request->validate() di semua form admin.
+
+====================================================================
+E. PENGUMPULAN TUGAS (sesuai PDF tugas)
+====================================================================
+
+1. Source code : project ini (ZIP ini).
+2. Database    : company-profile-anubiz-digital.sql (file terpisah).
+3. Video demo  : rekam layar sesuai VIDEO-DEMO-CHECKLIST.md,
+   lalu upload ke Google Drive (link dapat diakses).
+4. GitHub      : upload source code ke repository GitHub (Public).
+5. Lembar identitas: lembar-identitas-project-rekayasa-web.docx
+   (isi Kelas, Link GitHub, dan Link Google Drive video demo).
+6. Bonus (opsional): deploy ke Wasmer lewat repository GitHub,
+   cantumkan link https://<nama>-app.wasmer.app di lembar identitas.
